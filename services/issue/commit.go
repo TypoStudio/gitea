@@ -189,6 +189,17 @@ func UpdateIssuesCommit(ctx context.Context, doer *user_model.User, repo *repo_m
 				return err
 			}
 
+			// Auto-link commit to issue's development links
+			if exists, _ := issues_model.HasIssueDevelopmentLink(ctx, refIssue.ID, repo.ID, issues_model.DevLinkCommit, c.Sha1); !exists {
+				_ = issues_model.AddIssueDevelopmentLink(ctx, &issues_model.IssueDevelopmentLink{
+					IssueID:     refIssue.ID,
+					RepoID:      repo.ID,
+					LinkType:    issues_model.DevLinkCommit,
+					RefName:     c.Sha1,
+					CreatedByID: doer.ID,
+				})
+			}
+
 			// Only issues can be closed/reopened this way, and user needs the correct permissions
 			if refIssue.IsPull || !canclose {
 				continue

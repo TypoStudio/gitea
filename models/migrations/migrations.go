@@ -406,6 +406,7 @@ func prepareMigrationTasks() []*migration {
 		newMigration(329, "Add unique constraint for user badge", v1_26.AddUniqueIndexForUserBadge),
 		newMigration(330, "Add name column to webhook", v1_26.AddNameToWebhook),
 		newMigration(331, "Add issue development link table", v1_26.AddIssueDevelopmentLinkTable),
+		newMigration(332, "Migrate issue ref to development links", v1_26.MigrateIssueRefToDevLinks),
 	}
 	return preparedMigrations
 }

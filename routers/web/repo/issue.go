@@ -324,6 +324,67 @@ func UpdateIssueRef(ctx *context.Context) {
 	})
 }
 
+// AddIssueDevelopmentLink adds a development link to an issue
+func AddIssueDevelopmentLink(ctx *context.Context) {
+	issue := GetActionIssue(ctx)
+	if ctx.Written() {
+		return
+	}
+
+	if !ctx.IsSigned || (!issue.IsPoster(ctx.Doer.ID) && !ctx.Repo.CanWriteIssuesOrPulls(issue.IsPull)) {
+		ctx.HTTPError(http.StatusForbidden)
+		return
+	}
+
+	repoID := ctx.FormInt64("repo_id")
+	linkType := issues_model.IssueDevelopmentLinkType(ctx.FormInt("link_type"))
+	refName := ctx.FormTrim("ref_name")
+
+	if repoID == 0 || refName == "" || linkType < issues_model.DevLinkBranch || linkType > issues_model.DevLinkPullRequest {
+		ctx.HTTPError(http.StatusBadRequest)
+		return
+	}
+
+	targetRepo, err := repo_model.GetRepositoryByID(ctx, repoID)
+	if err != nil {
+		ctx.ServerError("GetRepositoryByID", err)
+		return
+	}
+
+	if err := issue_service.AddDevelopmentLink(ctx, ctx.Doer, issue, targetRepo, linkType, refName); err != nil {
+		ctx.ServerError("AddDevelopmentLink", err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, map[string]any{"ok": true})
+}
+
+// DeleteIssueDevelopmentLink removes a development link from an issue
+func DeleteIssueDevelopmentLink(ctx *context.Context) {
+	issue := GetActionIssue(ctx)
+	if ctx.Written() {
+		return
+	}
+
+	if !ctx.IsSigned || (!issue.IsPoster(ctx.Doer.ID) && !ctx.Repo.CanWriteIssuesOrPulls(issue.IsPull)) {
+		ctx.HTTPError(http.StatusForbidden)
+		return
+	}
+
+	linkID := ctx.FormInt64("id")
+	if linkID == 0 {
+		ctx.HTTPError(http.StatusBadRequest)
+		return
+	}
+
+	if err := issue_service.RemoveDevelopmentLink(ctx, ctx.Doer, issue, linkID); err != nil {
+		ctx.ServerError("RemoveDevelopmentLink", err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, map[string]any{"ok": true})
+}
+
 // UpdateIssueContent change issue's content
 func UpdateIssueContent(ctx *context.Context) {
 	issue := GetActionIssue(ctx)

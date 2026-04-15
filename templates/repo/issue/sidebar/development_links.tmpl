@@ -1,0 +1,92 @@
+{{$pageMeta := .}}
+{{if and $pageMeta.Issue (not $pageMeta.IsPullRequest)}}
+<div class="divider"></div>
+<div class="ui development-links">
+	<div class="tw-flex tw-items-center tw-justify-between">
+		<strong>{{ctx.Locale.Tr "repo.issues.development"}}</strong>
+		{{if $pageMeta.CanModifyIssueOrPull}}
+			<button class="btn-add-dev-link tw-border-0 tw-bg-transparent tw-cursor-pointer tw-p-0" data-tooltip-content="{{ctx.Locale.Tr "repo.issues.development.add_link"}}">
+				{{svg "octicon-plus" 16}}
+			</button>
+		{{end}}
+	</div>
+
+	{{if $pageMeta.DevLinks}}
+		<div class="ui divided list">
+			{{range $pageMeta.DevLinks}}
+				<div class="item tw-flex tw-items-center tw-justify-between">
+					<div class="item-left tw-flex tw-items-center tw-flex-1 gt-ellipsis">
+						{{if eq .LinkType 1}}{{svg "octicon-git-branch" 16 "tw-mr-1"}}
+						{{else if eq .LinkType 2}}{{svg "octicon-tag" 16 "tw-mr-1"}}
+						{{else if eq .LinkType 3}}{{svg "octicon-git-commit" 16 "tw-mr-1"}}
+						{{else if eq .LinkType 4}}{{svg "octicon-git-pull-request" 16 "tw-mr-1"}}
+						{{end}}
+						{{if .Repo}}
+							{{if eq .Repo.ID $pageMeta.Repository.ID}}
+								{{if eq .LinkType 3}}
+									<a class="muted gt-ellipsis" href="{{.Repo.Link}}/commit/{{.RefName}}" data-tooltip-content="{{.RefName}}">{{ShortSha .RefName}}</a>
+								{{else if eq .LinkType 4}}
+									<a class="muted gt-ellipsis" href="{{.Repo.Link}}/pulls/{{.RefName}}" data-tooltip-content="#{{.RefName}}">#{{.RefName}}</a>
+								{{else}}
+									<a class="muted gt-ellipsis" href="{{.Repo.Link}}/src/branch/{{.RefName}}" data-tooltip-content="{{.RefName}}">{{.RefName}}</a>
+								{{end}}
+							{{else}}
+								{{if eq .LinkType 3}}
+									<a class="muted gt-ellipsis" href="{{.Repo.Link}}/commit/{{.RefName}}" data-tooltip-content="{{.Repo.FullName}}@{{.RefName}}">{{.Repo.FullName}}@{{ShortSha .RefName}}</a>
+								{{else if eq .LinkType 4}}
+									<a class="muted gt-ellipsis" href="{{.Repo.Link}}/pulls/{{.RefName}}" data-tooltip-content="{{.Repo.FullName}}#{{.RefName}}">{{.Repo.FullName}}#{{.RefName}}</a>
+								{{else}}
+									<a class="muted gt-ellipsis" href="{{.Repo.Link}}/src/branch/{{.RefName}}" data-tooltip-content="{{.Repo.FullName}}:{{.RefName}}">{{.Repo.FullName}}:{{.RefName}}</a>
+								{{end}}
+							{{end}}
+						{{end}}
+					</div>
+					{{if $pageMeta.CanModifyIssueOrPull}}
+						<a class="muted btn-remove-dev-link tw-ml-1" data-link-id="{{.ID}}" data-tooltip-content="{{ctx.Locale.Tr "repo.issues.development.remove_link"}}">
+							{{svg "octicon-trash" 16}}
+						</a>
+					{{end}}
+				</div>
+			{{end}}
+		</div>
+	{{else}}
+		<p class="tw-text-text-light">{{ctx.Locale.Tr "repo.issues.development.no_links"}}</p>
+	{{end}}
+</div>
+
+{{if $pageMeta.CanModifyIssueOrPull}}
+<div class="ui mini modal" id="dev-link-modal">
+	<div class="header">{{ctx.Locale.Tr "repo.issues.development.add_link"}}</div>
+	<div class="content">
+		<div class="ui form">
+			<div class="field">
+				<label>{{ctx.Locale.Tr "repo.issues.development.link_type"}}</label>
+				<select id="dev-link-type" class="ui dropdown">
+					<option value="1">{{ctx.Locale.Tr "repo.branches"}}</option>
+					<option value="2">{{ctx.Locale.Tr "repo.tags"}}</option>
+					<option value="3">{{ctx.Locale.Tr "repo.issues.development.commit"}}</option>
+				</select>
+			</div>
+			<div class="field">
+				<label>{{ctx.Locale.Tr "repo.issues.development.repository"}}</label>
+				<input id="dev-link-repo-search" type="text" placeholder="{{ctx.Locale.Tr "repo.issues.development.search_repo"}}..." data-search-url="{{AppSubUrl}}/api/v1/repos/search">
+				<input id="dev-link-repo-id" type="hidden" value="{{$pageMeta.Repository.ID}}">
+				<div id="dev-link-repo-results" class="tw-hidden"></div>
+			</div>
+			<div class="field" id="dev-link-ref-field">
+				<label>{{ctx.Locale.Tr "repo.issues.development.ref_name"}}</label>
+				<input id="dev-link-ref-name" type="text" placeholder="{{ctx.Locale.Tr "repo.issues.development.search_ref"}}...">
+				<div id="dev-link-ref-results" class="tw-hidden"></div>
+			</div>
+		</div>
+	</div>
+	<div class="actions">
+		<button class="ui cancel button">{{ctx.Locale.Tr "cancel"}}</button>
+		<button class="ui primary button" id="dev-link-submit"
+			data-add-url="{{$pageMeta.RepoLink}}/issues/{{$pageMeta.Issue.Index}}/dev-link">
+			{{ctx.Locale.Tr "repo.issues.development.add_link"}}
+		</button>
+	</div>
+</div>
+{{end}}
+{{end}}

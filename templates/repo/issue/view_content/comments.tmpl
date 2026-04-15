@@ -692,6 +692,16 @@
 					{{end}}
 				</span>
 			</div>
+		{{else if or (eq .Type 39) (eq .Type 40)}}
+			<div class="timeline-item event" id="{{.HashTag}}">
+				<span class="badge">{{if eq .Type 39}}{{svg "octicon-git-branch" 16}}{{else}}{{svg "octicon-x" 16}}{{end}}</span>
+				{{template "shared/user/avatarlink" dict "user" .Poster}}
+				<span class="comment-text-line">
+					{{template "shared/user/authorlink" .Poster}}
+					{{if eq .Type 39}}{{ctx.Locale.Tr "repo.issues.add_dev_link_comment" .Content $createdStr}}
+					{{else}}{{ctx.Locale.Tr "repo.issues.remove_dev_link_comment" .Content $createdStr}}{{end}}
+				</span>
+			</div>
 		{{end}}
 	{{end}}
 {{end}}

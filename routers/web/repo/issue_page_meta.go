@@ -56,6 +56,7 @@ type IssuePageMetaData struct {
 	MilestonesData *issueSidebarMilestoneData
 	ProjectsData   *issueSidebarProjectsData
 	AssigneesData  *issueSidebarAssigneesData
+	DevLinks       []*issues_model.IssueDevelopmentLink
 }
 
 func retrieveRepoIssueMetaData(ctx *context.Context, repo *repo_model.Repository, issue *issues_model.Issue, isPull bool) *IssuePageMetaData {
@@ -100,6 +101,19 @@ func retrieveRepoIssueMetaData(ctx *context.Context, repo *repo_model.Repository
 	data.retrieveProjectData(ctx)
 	if ctx.Written() {
 		return data
+	}
+
+	if issue != nil && !isPull {
+		var err error
+		data.DevLinks, err = issues_model.GetIssueDevelopmentLinks(ctx, issue.ID)
+		if err != nil {
+			ctx.ServerError("GetIssueDevelopmentLinks", err)
+			return data
+		}
+		if err := issues_model.LoadDevLinkAttributes(ctx, data.DevLinks); err != nil {
+			ctx.ServerError("LoadDevLinkAttributes", err)
+			return data
+		}
 	}
 
 	// TODO: the issue/pull permissions are quite complex and unclear

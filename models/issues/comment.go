@@ -118,6 +118,9 @@ const (
 	CommentTypeUnpin // 37 unpin Issue/PullRequest
 
 	CommentTypeChangeTimeEstimate // 38 Change time estimate
+
+	CommentTypeAddDevLink    // 39 Add development link (branch/commit/PR)
+	CommentTypeRemoveDevLink // 40 Remove development link
 )
 
 var commentStrings = []string{
@@ -160,6 +163,8 @@ var commentStrings = []string{
 	"pin",
 	"unpin",
 	"change_time_estimate",
+	"add_dev_link",
+	"remove_dev_link",
 }
 
 func (t CommentType) String() string {

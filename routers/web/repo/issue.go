@@ -356,7 +356,7 @@ func AddIssueDevelopmentLink(ctx *context.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, map[string]any{"ok": true})
+	ctx.Redirect(issue.Link())
 }
 
 // DeleteIssueDevelopmentLink removes a development link from an issue
@@ -382,7 +382,7 @@ func DeleteIssueDevelopmentLink(ctx *context.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, map[string]any{"ok": true})
+	ctx.Redirect(issue.Link())
 }
 
 // UpdateIssueContent change issue's content

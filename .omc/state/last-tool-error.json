@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd /Users/oldpiano/workspace.localized/Upstairs/gitea/src && git checkout upstairs && git merge feature/cross-repo-dev-link --no-ff -m \\\"Merge branch 'feature/cross-repo-dev-link' into ups...",
+  "error": "Exit code 1\nSwitched to branch 'upstairs'\nAuto-merging models/issues/comment.go\nCONFLICT (content): Merge conflict in models/issues/comment.go\nAuto-merging models/migrations/migrations.go\nCONFLICT (content): Merge conflict in models/migrations/migrations.go\nAuto-merging models/migrations/v1_26/v331.go\nCONFLICT (add/add): Merge conflict in models/migrations/v1_26/v331.go\nAuto-merging models/migrations/v1_26/v332.go\nCONFLICT (add/add): Merge conflict in models/migrations/v1_26/v332.go\nAuto-merging...",
+  "timestamp": "2026-04-16T07:25:58.133Z",
+  "retry_count": 1
+}

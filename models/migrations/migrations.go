@@ -407,6 +407,8 @@ func prepareMigrationTasks() []*migration {
 		newMigration(330, "Add name column to webhook", v1_26.AddNameToWebhook),
 		newMigration(331, "Add issue redirect table", v1_26.AddIssueRedirectTable),
 		newMigration(332, "Add org_id to milestone table", v1_26.AddOrgIDToMilestone),
+		newMigration(333, "Add issue development link table", v1_26.AddIssueDevelopmentLinkTable),
+		newMigration(334, "Migrate issue ref to development links", v1_26.MigrateIssueRefToDevLinks),
 	}
 	return preparedMigrations
 }

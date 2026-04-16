@@ -125,6 +125,21 @@ func (issue *Issue) createCrossReferences(stdCtx context.Context, ctx *crossRefe
 		if err != nil {
 			return err
 		}
+
+		// Auto-link PR to issue's development links
+		if ctx.OrigIssue.IsPull && (xref.Action == references.XRefActionCloses || xref.Action == references.XRefActionReopens) {
+			refName := fmt.Sprintf("%d", ctx.OrigIssue.Index)
+			exists, _ := HasIssueDevelopmentLink(stdCtx, xref.Issue.ID, ctx.OrigIssue.RepoID, DevLinkPullRequest, refName)
+			if !exists {
+				_ = AddIssueDevelopmentLink(stdCtx, &IssueDevelopmentLink{
+					IssueID:     xref.Issue.ID,
+					RepoID:      ctx.OrigIssue.RepoID,
+					LinkType:    DevLinkPullRequest,
+					RefName:     refName,
+					CreatedByID: ctx.Doer.ID,
+				})
+			}
+		}
 	}
 	return nil
 }

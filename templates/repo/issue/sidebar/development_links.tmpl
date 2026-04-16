@@ -1,0 +1,262 @@
+{{$pageMeta := .}}
+{{if and $pageMeta.Issue (not $pageMeta.IsPullRequest)}}
+<div class="ui depending">
+	<div class="tw-flex tw-items-center tw-justify-between">
+		<strong>{{ctx.Locale.Tr "repo.issues.development"}}</strong>
+		{{if $pageMeta.CanModifyIssueOrPull}}
+			<a class="muted show-modal tw-cursor-pointer" data-modal="#dev-link-modal" data-tooltip-content="{{ctx.Locale.Tr "repo.issues.development.add_link"}}">{{svg "octicon-gear"}}</a>
+		{{end}}
+	</div>
+	{{if not $pageMeta.DevLinks}}
+		<p>{{ctx.Locale.Tr "repo.issues.development.no_links"}}</p>
+	{{else}}
+		<div class="ui divided list">
+			{{range $pageMeta.DevLinks}}
+				<div class="item dependency tw-flex tw-items-center tw-justify-between tw-py-1">
+					<div class="item-left tw-flex tw-justify-center tw-flex-col tw-flex-1 gt-ellipsis">
+						<div class="tw-flex tw-items-center">
+							{{if eq .LinkType 1}}{{svg "octicon-git-branch" 16 "tw-mr-1 tw-shrink-0"}}
+							{{else if eq .LinkType 2}}{{svg "octicon-tag" 16 "tw-mr-1 tw-shrink-0"}}
+							{{else if eq .LinkType 3}}{{svg "octicon-git-commit" 16 "tw-mr-1 tw-shrink-0"}}
+							{{else if eq .LinkType 4}}{{svg "octicon-git-pull-request" 16 "tw-mr-1 tw-shrink-0"}}
+							{{end}}
+							{{if .Repo}}
+								{{if eq .Repo.ID $pageMeta.Repository.ID}}
+									{{if eq .LinkType 3}}
+										<a class="muted gt-ellipsis" href="{{.Repo.Link}}/commit/{{.RefName}}" data-tooltip-content="{{.RefName}}">{{ShortSha .RefName}}</a>
+									{{else if eq .LinkType 4}}
+										<a class="muted gt-ellipsis" href="{{.Repo.Link}}/pulls/{{.RefName}}" data-tooltip-content="#{{.RefName}}">#{{.RefName}}</a>
+									{{else}}
+										<a class="muted gt-ellipsis" href="{{.Repo.Link}}/src/branch/{{.RefName}}" data-tooltip-content="{{.RefName}}">{{.RefName}}</a>
+									{{end}}
+								{{else}}
+									<div class="tw-flex tw-flex-col tw-flex-1 gt-ellipsis">
+										{{if eq .LinkType 3}}
+											<a class="muted issue-dependency-title gt-ellipsis" href="{{.Repo.Link}}/commit/{{.RefName}}" data-tooltip-content="{{.Repo.FullName}}@{{.RefName}}">{{ShortSha .RefName}}</a>
+										{{else if eq .LinkType 4}}
+											<a class="muted issue-dependency-title gt-ellipsis" href="{{.Repo.Link}}/pulls/{{.RefName}}" data-tooltip-content="{{.Repo.FullName}}#{{.RefName}}">#{{.RefName}}</a>
+										{{else}}
+											<a class="muted issue-dependency-title gt-ellipsis" href="{{.Repo.Link}}/src/branch/{{.RefName}}" data-tooltip-content="{{.Repo.FullName}}:{{.RefName}}">{{.RefName}}</a>
+										{{end}}
+										<div class="tw-text-xs gt-ellipsis" data-tooltip-content="{{.Repo.FullName}}">{{.Repo.FullName}}</div>
+									</div>
+								{{end}}
+							{{end}}
+						</div>
+					</div>
+					<div class="item-right tw-flex tw-items-center tw-m-1">
+						{{if $pageMeta.CanModifyIssueOrPull}}
+							<a class="btn interact-fg tw-cursor-pointer dev-link-remove" data-link-id="{{.ID}}" data-remove-url="{{$pageMeta.RepoLink}}/issues/{{$pageMeta.Issue.Index}}/dev-link/delete" data-tooltip-content="{{ctx.Locale.Tr "repo.issues.development.remove_link"}}">
+								{{svg "octicon-trash" 16}}
+							</a>
+						{{end}}
+					</div>
+				</div>
+			{{end}}
+		</div>
+	{{end}}
+</div>
+<div class="divider"></div>
+
+{{if $pageMeta.CanModifyIssueOrPull}}
+<div class="ui small modal" id="dev-link-modal">
+	<div class="header">{{ctx.Locale.Tr "repo.issues.development.add_link"}}</div>
+	<div class="content">
+		<form class="ui form form-fetch-action" method="post" action="{{$pageMeta.RepoLink}}/issues/{{$pageMeta.Issue.Index}}/dev-link">
+			<div class="field">
+				<label>{{ctx.Locale.Tr "repo.issues.development.link_type"}}</label>
+				<div class="ui selection dropdown" id="dev-link-type">
+					<input name="link_type" type="hidden" value="1">
+					{{svg "octicon-triangle-down" 14 "dropdown icon"}}
+					<div class="default text">{{ctx.Locale.Tr "repo.branches"}}</div>
+					<div class="menu">
+						<div class="item active selected" data-value="1">{{ctx.Locale.Tr "repo.branches"}}</div>
+						<div class="item" data-value="2">{{ctx.Locale.Tr "repo.tags"}}</div>
+						<div class="item" data-value="3">{{ctx.Locale.Tr "repo.issues.development.commit"}}</div>
+					</div>
+				</div>
+			</div>
+			<div class="field">
+				<label>{{ctx.Locale.Tr "repo.issues.development.repository"}}</label>
+				<div class="ui search selection dropdown" id="dev-link-repo" data-no-results="{{ctx.Locale.Tr "no_results_found"}}">
+					<input name="repo_id" type="hidden" value="{{$pageMeta.Repository.ID}}">
+					{{svg "octicon-triangle-down" 14 "dropdown icon"}}
+					<input type="text" class="search">
+					<div class="default text">{{$pageMeta.Repository.FullName}}</div>
+					<div class="menu">
+						{{range $pageMeta.AccessibleRepos}}
+							<div class="item" data-value="{{.ID}}" data-full-name="{{.FullName}}">{{.FullName}}</div>
+						{{end}}
+					</div>
+				</div>
+			</div>
+			<div class="field" id="dev-link-branch-field">
+				<label>{{ctx.Locale.Tr "repo.branches"}}</label>
+				<div class="ui search selection dropdown" id="dev-link-branch-select" data-no-results="{{ctx.Locale.Tr "no_results_found"}}">
+					<input name="ref_name" type="hidden">
+					{{svg "octicon-triangle-down" 14 "dropdown icon"}}
+					<input type="text" class="search">
+					<div class="default text">{{ctx.Locale.Tr "repo.issues.development.search_ref"}}...</div>
+					<div class="menu">
+						{{range $pageMeta.Branches}}
+							<div class="item" data-value="{{.}}">{{.}}</div>
+						{{end}}
+					</div>
+				</div>
+			</div>
+			<div class="field tw-hidden" id="dev-link-tag-field">
+				<label>{{ctx.Locale.Tr "repo.tags"}}</label>
+				<div class="ui search selection dropdown" id="dev-link-tag-select" data-no-results="{{ctx.Locale.Tr "no_results_found"}}">
+					<input type="hidden">
+					{{svg "octicon-triangle-down" 14 "dropdown icon"}}
+					<input type="text" class="search">
+					<div class="default text">{{ctx.Locale.Tr "repo.tags"}}...</div>
+					<div class="menu">
+						{{range $pageMeta.Tags}}
+							<div class="item" data-value="{{.}}">{{.}}</div>
+						{{end}}
+					</div>
+				</div>
+			</div>
+			<div class="field tw-hidden" id="dev-link-commit-field">
+				<label>{{ctx.Locale.Tr "repo.issues.development.commit"}}</label>
+				<div class="ui search selection dropdown" id="dev-link-commit-select" data-no-results="{{ctx.Locale.Tr "no_results_found"}}">
+					<input type="hidden">
+					{{svg "octicon-triangle-down" 14 "dropdown icon"}}
+					<input type="text" class="search">
+					<div class="default text">{{ctx.Locale.Tr "repo.issues.development.search_ref"}}...</div>
+					<div class="menu"></div>
+				</div>
+			</div>
+		</form>
+	</div>
+	<div class="actions">
+		<button class="ui cancel button">{{ctx.Locale.Tr "cancel"}}</button>
+		<button class="ui primary button" id="dev-link-submit-btn">{{ctx.Locale.Tr "repo.issues.development.add_link"}}</button>
+	</div>
+</div>
+<script>
+window.addEventListener('load', function() {
+	const modal = document.getElementById('dev-link-modal');
+	if (!modal) return;
+
+	// Initialize Fomantic dropdowns
+	$('#dev-link-modal .ui.dropdown').each(function() {
+		const noResults = $(this).attr('data-no-results') || '{{ctx.Locale.Tr "no_results_found"}}';
+		$(this).dropdown({message: {noResults: noResults}});
+	});
+
+	const branchField = document.getElementById('dev-link-branch-field');
+	const tagField = document.getElementById('dev-link-tag-field');
+	const commitField = document.getElementById('dev-link-commit-field');
+
+	function updateFields() {
+		const v = $('#dev-link-type').dropdown('get value');
+		[branchField, tagField, commitField].forEach(f => {
+			f.classList.add('tw-hidden');
+			const hidden = f.querySelector('input[type="hidden"]');
+			if (hidden) hidden.name = '';
+		});
+		const active = v === '1' ? branchField : v === '2' ? tagField : commitField;
+		active.classList.remove('tw-hidden');
+		const hidden = active.querySelector('input[type="hidden"]');
+		if (hidden) hidden.name = 'ref_name';
+	}
+
+	$('#dev-link-type').dropdown('setting', 'onChange', updateFields);
+	updateFields();
+
+	function rebuildDropdownMenu(dropdownId, items, valueFn, textFn) {
+		const menu = document.querySelector('#' + dropdownId + ' .menu');
+		if (!menu) return;
+		menu.innerHTML = '';
+		items.forEach(item => {
+			const div = document.createElement('div');
+			div.className = 'item';
+			div.setAttribute('data-value', valueFn(item));
+			div.textContent = textFn(item);
+			menu.appendChild(div);
+		});
+		$('#' + dropdownId).dropdown('refresh').dropdown('clear');
+	}
+
+	async function fetchRepoRefs(fullName) {
+		try {
+			const [branches, tags] = await Promise.all([
+				fetch('{{AppSubUrl}}/api/v1/repos/' + fullName + '/branches?limit=50').then(r => r.ok ? r.json() : []),
+				fetch('{{AppSubUrl}}/api/v1/repos/' + fullName + '/tags?limit=50').then(r => r.ok ? r.json() : [])
+			]);
+			rebuildDropdownMenu('dev-link-branch-select', branches, b => b.name, b => b.name);
+			rebuildDropdownMenu('dev-link-tag-select', tags, t => t.name, t => t.name);
+		} catch (e) { /* ignore */ }
+	}
+
+	let currentRepoFullName = '{{$pageMeta.Repository.FullName}}';
+
+	$('#dev-link-repo').dropdown('setting', 'onChange', function(value, text, $item) {
+		if ($item && $item.attr) {
+			const fullName = $item.attr('data-full-name') || text;
+			if (fullName) {
+				currentRepoFullName = fullName;
+				fetchRepoRefs(fullName);
+				fetchCommits(fullName, '');
+			}
+		}
+	});
+
+	// Remove dev link via fetch
+	document.querySelectorAll('.dev-link-remove').forEach(el => {
+		el.addEventListener('click', async function(e) {
+			e.preventDefault();
+			const url = this.getAttribute('data-remove-url');
+			const linkId = this.getAttribute('data-link-id');
+			const formData = new FormData();
+			formData.append('id', linkId);
+			const resp = await fetch(url, {method: 'POST', body: formData});
+			if (resp.ok) { window.onbeforeunload = null; window.location.reload(); }
+		});
+	});
+
+	// Submit via fetch to avoid beforeunload alert
+	const submitBtn = document.getElementById('dev-link-submit-btn');
+	if (submitBtn) {
+		submitBtn.addEventListener('click', async function(e) {
+			e.preventDefault();
+			const form = modal.querySelector('form');
+			const formData = new FormData(form);
+			const resp = await fetch(form.action, {method: 'POST', body: formData});
+			if (resp.ok) {
+				window.onbeforeunload = null;
+				window.location.reload();
+			}
+		});
+	}
+
+	// Commit search with debounce
+	let commitTimer;
+	async function fetchCommits(fullName, query) {
+		try {
+			const url = '{{AppSubUrl}}/api/v1/repos/' + fullName + '/commits?limit=20' + (query ? '&q=' + encodeURIComponent(query) : '');
+			const commits = await fetch(url).then(r => r.ok ? r.json() : []);
+			rebuildDropdownMenu('dev-link-commit-select', commits,
+				c => c.sha,
+				c => c.sha.substring(0, 7) + ' ' + c.commit.message.split('\n')[0].substring(0, 60)
+			);
+		} catch (e) { /* ignore */ }
+	}
+
+	// Load initial commits
+	fetchCommits(currentRepoFullName, '');
+
+	// Search commits on typing
+	const commitSearch = document.querySelector('#dev-link-commit-select input.search');
+	if (commitSearch) {
+		commitSearch.addEventListener('input', function() {
+			clearTimeout(commitTimer);
+			commitTimer = setTimeout(() => fetchCommits(currentRepoFullName, this.value), 300);
+		});
+	}
+});
+</script>
+{{end}}
+{{end}}

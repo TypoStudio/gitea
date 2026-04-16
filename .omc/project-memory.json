@@ -1,0 +1,533 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1775797397090,
+  "projectRoot": "/Users/oldpiano/Documents/workspace.localized/Upstairs/gitea/src",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": ">= 22.18.0",
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      },
+      {
+        "name": "Python",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "pyproject.toml"
+        ]
+      },
+      {
+        "name": "Go",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "go.mod"
+        ]
+      },
+      {
+        "name": "C/C++",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "Makefile"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "esbuild",
+        "version": "0.28.0",
+        "category": "build"
+      },
+      {
+        "name": "vite",
+        "version": "8.0.7",
+        "category": "build"
+      },
+      {
+        "name": "vue",
+        "version": "3.5.32",
+        "category": "frontend"
+      },
+      {
+        "name": "@playwright/test",
+        "version": "1.59.1",
+        "category": "testing"
+      },
+      {
+        "name": "vitest",
+        "version": "4.1.3",
+        "category": "testing"
+      }
+    ],
+    "packageManager": "pnpm",
+    "runtime": "Node.js 22.18.0"
+  },
+  "build": {
+    "buildCommand": "make build",
+    "testCommand": "make test",
+    "lintCommand": "ruff check",
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "assets",
+      "public",
+      "tests"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "assets": {
+      "path": "assets",
+      "purpose": "Static assets",
+      "fileCount": 5,
+      "lastAccessed": 1775797397057,
+      "keyFiles": [
+        "emoji.json",
+        "favicon.svg",
+        "go-licenses.json",
+        "logo.svg",
+        "misspellings.csv"
+      ]
+    },
+    "build": {
+      "path": "build",
+      "purpose": "Build output",
+      "fileCount": 7,
+      "lastAccessed": 1775797397060,
+      "keyFiles": [
+        "generate-bindata.go",
+        "generate-emoji.go",
+        "generate-gitignores.go",
+        "generate-go-licenses.go",
+        "test-env-check.sh"
+      ]
+    },
+    "cmd": {
+      "path": "cmd",
+      "purpose": null,
+      "fileCount": 52,
+      "lastAccessed": 1775797397061,
+      "keyFiles": [
+        "actions.go",
+        "admin.go",
+        "admin_auth.go",
+        "admin_auth_ldap.go",
+        "admin_auth_ldap_test.go"
+      ]
+    },
+    "contrib": {
+      "path": "contrib",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1775797397061,
+      "keyFiles": [
+        "README",
+        "update_dependencies.sh",
+        "upgrade.sh"
+      ]
+    },
+    "custom": {
+      "path": "custom",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1775797397061,
+      "keyFiles": []
+    },
+    "docker": {
+      "path": "docker",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1775797397061,
+      "keyFiles": [
+        "README.md",
+        "manifest.rootless.tmpl",
+        "manifest.tmpl"
+      ]
+    },
+    "models": {
+      "path": "models",
+      "purpose": "Data models",
+      "fileCount": 3,
+      "lastAccessed": 1775797397061,
+      "keyFiles": [
+        "main_test.go",
+        "repo.go",
+        "repo_test.go"
+      ]
+    },
+    "modules": {
+      "path": "modules",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1775797397062,
+      "keyFiles": []
+    },
+    "options": {
+      "path": "options",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1775797397062,
+      "keyFiles": []
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 0,
+      "lastAccessed": 1775797397062,
+      "keyFiles": []
+    },
+    "routers": {
+      "path": "routers",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1775797397062,
+      "keyFiles": [
+        "init.go"
+      ]
+    },
+    "services": {
+      "path": "services",
+      "purpose": "Business logic services",
+      "fileCount": 0,
+      "lastAccessed": 1775797397062,
+      "keyFiles": []
+    },
+    "snap": {
+      "path": "snap",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1775797397062,
+      "keyFiles": [
+        "snapcraft.yaml"
+      ]
+    },
+    "templates": {
+      "path": "templates",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1775797397063,
+      "keyFiles": [
+        "home.tmpl",
+        "install.tmpl",
+        "post-install.tmpl"
+      ]
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 5,
+      "lastAccessed": 1775797397063,
+      "keyFiles": [
+        "mssql.ini.tmpl",
+        "mysql.ini.tmpl",
+        "pgsql.ini.tmpl",
+        "sqlite.ini.tmpl",
+        "test_utils.go"
+      ]
+    },
+    "tools": {
+      "path": "tools",
+      "purpose": null,
+      "fileCount": 9,
+      "lastAccessed": 1775797397063,
+      "keyFiles": [
+        "code-batch-process.go",
+        "generate-images.ts",
+        "generate-svg-vscode-extensions.json",
+        "generate-svg.ts",
+        "gocovmerge.go"
+      ]
+    },
+    "web_src": {
+      "path": "web_src",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1775797397064,
+      "keyFiles": []
+    },
+    "models/fixtures": {
+      "path": "models/fixtures",
+      "purpose": "Test fixtures",
+      "fileCount": 78,
+      "lastAccessed": 1775797397065,
+      "keyFiles": [
+        "access.yml",
+        "access_token.yml",
+        "action.yml"
+      ]
+    },
+    "public/assets": {
+      "path": "public/assets",
+      "purpose": "Static assets",
+      "fileCount": 1,
+      "lastAccessed": 1775797397066,
+      "keyFiles": [
+        "licenses.txt"
+      ]
+    },
+    "routers/api": {
+      "path": "routers/api",
+      "purpose": "API routes",
+      "fileCount": 0,
+      "lastAccessed": 1775797397067,
+      "keyFiles": []
+    },
+    "routers/utils": {
+      "path": "routers/utils",
+      "purpose": "Utility functions",
+      "fileCount": 2,
+      "lastAccessed": 1775797397067,
+      "keyFiles": [
+        "utils.go",
+        "utils_test.go"
+      ]
+    },
+    "templates/api": {
+      "path": "templates/api",
+      "purpose": "API routes",
+      "fileCount": 0,
+      "lastAccessed": 1775797397068,
+      "keyFiles": []
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "routers/web/repo/issue.go",
+      "accessCount": 40,
+      "lastAccessed": 1775797515696,
+      "type": "file"
+    },
+    {
+      "path": "templates/repo/issue/sidebar/issue_management.tmpl",
+      "accessCount": 16,
+      "lastAccessed": 1775792066214,
+      "type": "file"
+    },
+    {
+      "path": "models/perm/access/repo_permission.go",
+      "accessCount": 7,
+      "lastAccessed": 1775796150770,
+      "type": "file"
+    },
+    {
+      "path": "AGENTS.md",
+      "accessCount": 6,
+      "lastAccessed": 1775728425566,
+      "type": "file"
+    },
+    {
+      "path": "routers/web/web.go",
+      "accessCount": 6,
+      "lastAccessed": 1775790945791,
+      "type": "file"
+    },
+    {
+      "path": "models/migrations/migrations.go",
+      "accessCount": 5,
+      "lastAccessed": 1775707601626,
+      "type": "file"
+    },
+    {
+      "path": "modules/indexer/issues/indexer.go",
+      "accessCount": 4,
+      "lastAccessed": 1775707324053,
+      "type": "file"
+    },
+    {
+      "path": "routers/web/repo/issue_view.go",
+      "accessCount": 4,
+      "lastAccessed": 1775707614147,
+      "type": "file"
+    },
+    {
+      "path": "routers/api/v1/api.go",
+      "accessCount": 4,
+      "lastAccessed": 1775713163277,
+      "type": "file"
+    },
+    {
+      "path": "models/organization",
+      "accessCount": 4,
+      "lastAccessed": 1775797443348,
+      "type": "directory"
+    },
+    {
+      "path": "models/issues/issue_watch.go",
+      "accessCount": 3,
+      "lastAccessed": 1775707605052,
+      "type": "file"
+    },
+    {
+      "path": "models/repo/attachment.go",
+      "accessCount": 2,
+      "lastAccessed": 1775728221370,
+      "type": "file"
+    },
+    {
+      "path": "options/locale/locale_en-US.json",
+      "accessCount": 2,
+      "lastAccessed": 1775729723883,
+      "type": "file"
+    },
+    {
+      "path": "options/locale/locale_ko-KR.json",
+      "accessCount": 2,
+      "lastAccessed": 1775784239505,
+      "type": "file"
+    },
+    {
+      "path": "models/repo/repo_list.go",
+      "accessCount": 2,
+      "lastAccessed": 1775797173084,
+      "type": "file"
+    },
+    {
+      "path": "models/organization/org_list.go",
+      "accessCount": 2,
+      "lastAccessed": 1775797458099,
+      "type": "directory"
+    },
+    {
+      "path": "models/issues/issue.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707284507,
+      "type": "file"
+    },
+    {
+      "path": "models/issues",
+      "accessCount": 1,
+      "lastAccessed": 1775707288824,
+      "type": "directory"
+    },
+    {
+      "path": "modules/indexer/issues",
+      "accessCount": 1,
+      "lastAccessed": 1775707289057,
+      "type": "directory"
+    },
+    {
+      "path": "models/migrations/v1_26/v326.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707296778,
+      "type": "file"
+    },
+    {
+      "path": "services/issue/issue.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707301626,
+      "type": "file"
+    },
+    {
+      "path": "models/migrations/v1_26/v323.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707302757,
+      "type": "file"
+    },
+    {
+      "path": "models/migrations/v1_26/v324.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707308432,
+      "type": "file"
+    },
+    {
+      "path": "models/migrations/v1_6/v70.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707324531,
+      "type": "file"
+    },
+    {
+      "path": "models/migrations/v1_15/v182.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707329118,
+      "type": "file"
+    },
+    {
+      "path": "modules/indexer/issues/util.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707332689,
+      "type": "file"
+    },
+    {
+      "path": "services/notify/notify.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707343556,
+      "type": "file"
+    },
+    {
+      "path": "services/notify/notifier.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707352123,
+      "type": "file"
+    },
+    {
+      "path": "models/issues/issue_redirect.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707570494,
+      "type": "file"
+    },
+    {
+      "path": "models/migrations/v1_26/v331.go",
+      "accessCount": 1,
+      "lastAccessed": 1775707575521,
+      "type": "file"
+    },
+    {
+      "path": "Makefile",
+      "accessCount": 1,
+      "lastAccessed": 1775713312610,
+      "type": "directory"
+    },
+    {
+      "path": "",
+      "accessCount": 1,
+      "lastAccessed": 1775713312657,
+      "type": "directory"
+    },
+    {
+      "path": "models/issues/issue_pin.go",
+      "accessCount": 1,
+      "lastAccessed": 1775728089453,
+      "type": "file"
+    },
+    {
+      "path": "models/issues/assignees.go",
+      "accessCount": 1,
+      "lastAccessed": 1775728089841,
+      "type": "file"
+    },
+    {
+      "path": "models/organization/org_user.go",
+      "accessCount": 1,
+      "lastAccessed": 1775797446544,
+      "type": "directory"
+    }
+  ],
+  "userDirectives": []
+}

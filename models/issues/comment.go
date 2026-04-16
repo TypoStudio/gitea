@@ -123,6 +123,9 @@ const (
 	CommentTypeMoveIssueFrom // 40 issue moved from another repo (recorded on destination issue — unused for now, kept for symmetry)
 	CommentTypeCopyIssueTo   // 41 issue copied to another repo (recorded on source issue)
 	CommentTypeCopyIssueFrom // 42 issue copied from another repo (recorded on copied issue)
+
+	CommentTypeAddDevLink    // 43 Add development link (branch/commit/PR)
+	CommentTypeRemoveDevLink // 44 Remove development link
 )
 
 var commentStrings = []string{
@@ -169,6 +172,8 @@ var commentStrings = []string{
 	"move_issue_from",
 	"copy_issue_to",
 	"copy_issue_from",
+	"add_dev_link",
+	"remove_dev_link",
 }
 
 func (t CommentType) String() string {

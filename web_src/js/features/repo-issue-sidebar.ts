@@ -107,12 +107,58 @@ export function initRepoPullRequestAllowMaintainerEdit(elSidebar: HTMLElement) {
   });
 }
 
+function initRepoIssueDevelopmentLinks(elSidebar: HTMLElement) {
+  const btnAdd = elSidebar.querySelector('.btn-add-dev-link');
+  if (!btnAdd) return;
+
+  btnAdd.addEventListener('click', () => {
+    const modal = document.querySelector('#dev-link-modal');
+    if (modal) fomanticQuery(modal).modal('show');
+  });
+
+  const btnSubmit = document.querySelector('#dev-link-submit');
+  if (btnSubmit) {
+    btnSubmit.addEventListener('click', async () => {
+      const addUrl = btnSubmit.getAttribute('data-add-url');
+      const repoId = (document.querySelector('#dev-link-repo-id') as HTMLInputElement)?.value;
+      const linkType = (document.querySelector('#dev-link-type') as HTMLSelectElement)?.value;
+      const refName = (document.querySelector('#dev-link-ref-name') as HTMLInputElement)?.value;
+      if (!repoId || !linkType || !refName) return;
+
+      const formData = new FormData();
+      formData.append('repo_id', repoId);
+      formData.append('link_type', linkType);
+      formData.append('ref_name', refName);
+
+      const resp = await POST(addUrl, {data: formData});
+      if (resp.ok) {
+        window.location.reload();
+      }
+    });
+  }
+
+  queryElems(elSidebar, '.btn-remove-dev-link', (el) => el.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const linkId = el.getAttribute('data-link-id');
+    const issuePageInfo = parseIssuePageInfo();
+    const deleteUrl = `${appSubUrl}/${issuePageInfo.ownerName}/${issuePageInfo.repoName}/issues/${issuePageInfo.issueNumber}/dev-link/delete`;
+
+    const formData = new FormData();
+    formData.append('id', linkId);
+    const resp = await POST(deleteUrl, {data: formData});
+    if (resp.ok) {
+      window.location.reload();
+    }
+  }));
+}
+
 export function initRepoIssueSidebar() {
   registerGlobalInitFunc('initRepoIssueSidebar', (elSidebar) => {
     initRepoIssueBranchSelector(elSidebar);
     initRepoIssueDue(elSidebar);
     initRepoIssueSidebarDependency(elSidebar);
     initRepoPullRequestAllowMaintainerEdit(elSidebar);
+    initRepoIssueDevelopmentLinks(elSidebar);
     // init the combo list: a dropdown for selecting items, and a list for showing selected items and related actions
     queryElems(elSidebar, '.issue-sidebar-combo', (el) => new IssueSidebarComboList(el).init());
   });

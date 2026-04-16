@@ -1,0 +1,26 @@
+{
+  "agents": [
+    {
+      "agent_id": "a6a39be17d3e030d0",
+      "agent_type": "Explore",
+      "started_at": "2026-04-15T05:37:40.881Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-04-15T05:40:02.656Z",
+      "duration_ms": 141775
+    },
+    {
+      "agent_id": "a20db4d964c27ef28",
+      "agent_type": "oh-my-claudecode:planner",
+      "started_at": "2026-04-15T06:27:22.440Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-04-15T06:29:38.184Z",
+      "duration_ms": 135744
+    }
+  ],
+  "total_spawned": 2,
+  "total_completed": 2,
+  "total_failed": 0,
+  "last_updated": "2026-04-16T07:23:58.417Z"
+}

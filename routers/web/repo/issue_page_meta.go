@@ -58,6 +58,10 @@ type IssuePageMetaData struct {
 	MilestonesData *issueSidebarMilestoneData
 	ProjectsData   *issueSidebarProjectsData
 	AssigneesData  *issueSidebarAssigneesData
+	DevLinks        []*issues_model.IssueDevelopmentLink
+	Branches        []string
+	Tags            []string
+	AccessibleRepos []*repo_model.Repository
 }
 
 func retrieveRepoIssueMetaData(ctx *context.Context, repo *repo_model.Repository, issue *issues_model.Issue, isPull bool) *IssuePageMetaData {
@@ -92,6 +96,12 @@ func retrieveRepoIssueMetaData(ctx *context.Context, repo *repo_model.Repository
 	if ctx.Written() {
 		return data
 	}
+	if branches, ok := ctx.Data["Branches"].([]string); ok {
+		data.Branches = branches
+	}
+	if tags, err := repo_model.GetTagNamesByRepoID(ctx, repo.ID); err == nil {
+		data.Tags = tags
+	}
 
 	// it sets the "Assignees" template data, and the data is also used to "mention" users.
 	data.retrieveAssigneesData(ctx)
@@ -102,6 +112,32 @@ func retrieveRepoIssueMetaData(ctx *context.Context, repo *repo_model.Repository
 	data.retrieveProjectData(ctx)
 	if ctx.Written() {
 		return data
+	}
+
+	if issue != nil && !isPull {
+		var err error
+		data.DevLinks, err = issues_model.GetIssueDevelopmentLinks(ctx, issue.ID)
+		if err != nil {
+			ctx.ServerError("GetIssueDevelopmentLinks", err)
+			return data
+		}
+		if err := issues_model.LoadDevLinkAttributes(ctx, data.DevLinks); err != nil {
+			ctx.ServerError("LoadDevLinkAttributes", err)
+			return data
+		}
+
+		if ctx.IsSigned {
+			accessibleRepos, _, err := repo_model.SearchRepository(ctx, repo_model.SearchRepoOptions{
+				Actor:       ctx.Doer,
+				Private:     true,
+				AllPublic:   false,
+				ListOptions: db.ListOptions{PageSize: 50},
+				OrderBy:     "name ASC",
+			})
+			if err == nil {
+				data.AccessibleRepos = accessibleRepos
+			}
+		}
 	}
 
 	// TODO: the issue/pull permissions are quite complex and unclear

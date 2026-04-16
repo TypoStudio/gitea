@@ -1332,6 +1332,7 @@ func registerWebRoutes(m *web.Router, webAuth *AuthMiddleware) {
 				m.Get("/choose", repo.NewIssueChooseTemplate)
 			})
 			m.Get("/search", repo.SearchRepoIssuesJSON)
+			m.Get("/dev-link/refs", repo.SearchDevLinkRefs)
 			m.Get("/accessible-repos", repo.ListAccessibleReposForIssueMove)
 		}, reqUnitIssuesReader)
 

@@ -23,6 +23,8 @@ import (
 	repo_model "code.gitea.io/gitea/models/repo"
 	"code.gitea.io/gitea/models/unit"
 	user_model "code.gitea.io/gitea/models/user"
+	git_model "code.gitea.io/gitea/models/git"
+	"code.gitea.io/gitea/modules/git"
 	"code.gitea.io/gitea/modules/htmlutil"
 	issue_indexer "code.gitea.io/gitea/modules/indexer/issues"
 	"code.gitea.io/gitea/modules/log"
@@ -328,6 +330,120 @@ func UpdateIssueRef(ctx *context.Context) {
 	ctx.JSON(http.StatusOK, map[string]any{
 		"ref": ref,
 	})
+}
+
+// SearchDevLinkRefs searches branches, tags, or commits for a given repo (internal web route, session auth)
+func SearchDevLinkRefs(ctx *context.Context) {
+	repoID := ctx.FormInt64("repo_id")
+	refType := ctx.FormString("type") // "branch", "tag", "commit"
+	q := ctx.FormString("q")
+
+	if repoID == 0 {
+		ctx.JSON(http.StatusOK, []any{})
+		return
+	}
+
+	targetRepo, err := repo_model.GetRepositoryByID(ctx, repoID)
+	if err != nil {
+		ctx.JSON(http.StatusOK, []any{})
+		return
+	}
+
+	// Check read access
+	canRead, err := access_model.HasAccessUnit(ctx, ctx.Doer, targetRepo, unit.TypeCode, perm_model.AccessModeRead)
+	if err != nil || !canRead {
+		ctx.JSON(http.StatusOK, []any{})
+		return
+	}
+
+	type refResult struct {
+		Name string `json:"name"`
+	}
+
+	switch refType {
+	case "branch":
+		branches, err := git_model.FindBranchNames(ctx, git_model.FindBranchOptions{
+			RepoID:          repoID,
+			IsDeletedBranch: optional.Some(false),
+			ListOptions:     db.ListOptions{PageSize: 50},
+		})
+		if err != nil {
+			ctx.JSON(http.StatusOK, []any{})
+			return
+		}
+		results := make([]refResult, 0, len(branches))
+		for _, b := range branches {
+			if q == "" || strings.Contains(strings.ToLower(b), strings.ToLower(q)) {
+				results = append(results, refResult{Name: b})
+			}
+		}
+		ctx.JSON(http.StatusOK, results)
+	case "tag":
+		tags, err := repo_model.GetTagNamesByRepoID(ctx, repoID)
+		if err != nil {
+			ctx.JSON(http.StatusOK, []any{})
+			return
+		}
+		results := make([]refResult, 0, len(tags))
+		for _, t := range tags {
+			if q == "" || strings.Contains(strings.ToLower(t), strings.ToLower(q)) {
+				results = append(results, refResult{Name: t})
+			}
+		}
+		ctx.JSON(http.StatusOK, results)
+	case "commit":
+		gitRepo, err := git.OpenRepository(ctx, targetRepo.RepoPath())
+		if err != nil {
+			ctx.JSON(http.StatusOK, []any{})
+			return
+		}
+		defer gitRepo.Close()
+
+		type commitResult struct {
+			SHA     string `json:"sha"`
+			Message string `json:"message"`
+		}
+
+		var commits []commitResult
+		defaultBranch := targetRepo.DefaultBranch
+		if defaultBranch == "" {
+			defaultBranch = "main"
+		}
+		commitID, err2 := gitRepo.GetBranchCommitID(defaultBranch)
+		if err2 == nil {
+			headCommit, err2 := gitRepo.GetCommit(commitID)
+			if err2 == nil {
+				if q != "" {
+					opts := git.NewSearchCommitsOptions(q, false)
+					searchResults, err2 := headCommit.SearchCommits(opts)
+					if err2 == nil {
+						for i, c := range searchResults {
+							if i >= 20 {
+								break
+							}
+							commits = append(commits, commitResult{
+								SHA:     c.ID.String(),
+								Message: strings.SplitN(c.CommitMessage, "\n", 2)[0],
+							})
+						}
+					}
+				} else {
+					cs, err2 := headCommit.CommitsByRange(1, 20, "", "", "")
+					if err2 == nil {
+						for _, c := range cs {
+							commits = append(commits, commitResult{
+								SHA:     c.ID.String(),
+								Message: strings.SplitN(c.CommitMessage, "\n", 2)[0],
+							})
+						}
+					}
+				}
+			}
+		}
+		ctx.JSON(http.StatusOK, commits)
+	default:
+		ctx.JSON(http.StatusOK, []any{})
+	}
 }
 
 // AddIssueDevelopmentLink adds a development link to an issue

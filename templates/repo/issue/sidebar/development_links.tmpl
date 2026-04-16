@@ -180,27 +180,26 @@ window.addEventListener('load', function() {
 		$('#' + dropdownId).dropdown('refresh').dropdown('clear');
 	}
 
-	async function fetchRepoRefs(fullName) {
+	const refsUrl = '{{$pageMeta.RepoLink}}/issues/dev-link/refs';
+
+	async function fetchRepoRefs(repoId) {
 		try {
 			const [branches, tags] = await Promise.all([
-				fetch('{{AppSubUrl}}/api/v1/repos/' + fullName + '/branches?limit=50').then(r => r.ok ? r.json() : []),
-				fetch('{{AppSubUrl}}/api/v1/repos/' + fullName + '/tags?limit=50').then(r => r.ok ? r.json() : [])
+				fetch(refsUrl + '?repo_id=' + repoId + '&type=branch').then(r => r.ok ? r.json() : []),
+				fetch(refsUrl + '?repo_id=' + repoId + '&type=tag').then(r => r.ok ? r.json() : [])
 			]);
 			rebuildDropdownMenu('dev-link-branch-select', branches, b => b.name, b => b.name);
 			rebuildDropdownMenu('dev-link-tag-select', tags, t => t.name, t => t.name);
 		} catch (e) { /* ignore */ }
 	}
 
-	let currentRepoFullName = '{{$pageMeta.Repository.FullName}}';
+	let currentRepoId = '{{$pageMeta.Repository.ID}}';
 
-	$('#dev-link-repo').dropdown('setting', 'onChange', function(value, text, $item) {
-		if ($item && $item.attr) {
-			const fullName = $item.attr('data-full-name') || text;
-			if (fullName) {
-				currentRepoFullName = fullName;
-				fetchRepoRefs(fullName);
-				fetchCommits(fullName, '');
-			}
+	$('#dev-link-repo').dropdown('setting', 'onChange', function(value) {
+		if (value) {
+			currentRepoId = value;
+			fetchRepoRefs(value);
+			fetchCommits(value, '');
 		}
 	});
 
@@ -234,26 +233,27 @@ window.addEventListener('load', function() {
 
 	// Commit search with debounce
 	let commitTimer;
-	async function fetchCommits(fullName, query) {
+	async function fetchCommits(repoId, query) {
 		try {
-			const url = '{{AppSubUrl}}/api/v1/repos/' + fullName + '/commits?limit=20' + (query ? '&q=' + encodeURIComponent(query) : '');
+			let url = refsUrl + '?repo_id=' + repoId + '&type=commit';
+			if (query) url += '&q=' + encodeURIComponent(query);
 			const commits = await fetch(url).then(r => r.ok ? r.json() : []);
 			rebuildDropdownMenu('dev-link-commit-select', commits,
 				c => c.sha,
-				c => c.sha.substring(0, 7) + ' ' + c.commit.message.split('\n')[0].substring(0, 60)
+				c => c.sha.substring(0, 7) + ' ' + c.message.substring(0, 60)
 			);
 		} catch (e) { /* ignore */ }
 	}
 
 	// Load initial commits
-	fetchCommits(currentRepoFullName, '');
+	fetchCommits(currentRepoId, '');
 
 	// Search commits on typing
 	const commitSearch = document.querySelector('#dev-link-commit-select input.search');
 	if (commitSearch) {
 		commitSearch.addEventListener('input', function() {
 			clearTimeout(commitTimer);
-			commitTimer = setTimeout(() => fetchCommits(currentRepoFullName, this.value), 300);
+			commitTimer = setTimeout(() => fetchCommits(currentRepoId, this.value), 300);
 		});
 	}
 });
